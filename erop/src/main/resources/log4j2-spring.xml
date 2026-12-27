@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Log4j2 配置文件
+    文件名必须是 log4j2-spring.xml / log4j2.xml，放在 src/main/resources/ 下
+    Spring Boot 3.x 会自动识别并加载
+
+    日志级别优先级：
+    ALL < TRACE < DEBUG < INFO < WARN < ERROR < FATAL < OFF
+    （ALL 最低，输出所有；OFF 最高，关闭所有）
+
+    常用级别：DEBUG / INFO / WARN / ERROR
+-->
+<Configuration status="WARN" monitorInterval="30">
+
+    <!-- 属性定义：可在下方通过 ${name} 引用 -->
+    <properties>
+        <!-- 日志文件根目录（相对项目运行目录），实际路径：./log/service-logs -->
+        <property name="LOG_HOME">./log/service-logs</property>
+
+        <!-- 文件日志统一格式：时间 级别 logger缩写 [线程] 消息 -->
+        <property name="FILE_PATTERN">%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level %c{1.} [%t] %m%n</property>
+
+        <!-- 控制台日志格式：带颜色 -->
+        <property name="CONSOLE_PATTERN">%style{%d{ISO8601}}{bright,green} %highlight{%-5level}
+            [%style{%t}{bright,blue}] %style{%c{1.}}{bright,yellow}: %msg%n%style{%throwable}{red}
+        </property>
+    </properties>
+
+    <Appenders>
+
+        <!-- ===================== 控制台 ===================== -->
+        <Console name="consoleAppender" target="SYSTEM_OUT">
+            <PatternLayout pattern="${CONSOLE_PATTERN}"
+                           disableAnsi="false"
+                           noConsoleNoAnsi="false"/>
+        </Console>
+
+        <!-- ===================== all.log：记录所有级别 ===================== -->
+        <RollingFile name="allFileAppender"
+                     fileName="${LOG_HOME}/all.log"
+                     filePattern="${LOG_HOME}/$${date:yyyy-MM}/all-%d{yyyy-MM-dd}-%i.log.gz">
+            <PatternLayout pattern="${FILE_PATTERN}"/>
+            <Policies>
+                <SizeBasedTriggeringPolicy size="100 MB"/>
+                <TimeBasedTriggeringPolicy interval="1" modulate="true"/>
+            </Policies>
+            <DefaultRolloverStrategy max="100"/>
+        </RollingFile>
+
+        <!-- ===================== debug.log：只记录 DEBUG ===================== -->
+        <RollingFile name="debugFileAppender"
+                     fileName="${LOG_HOME}/debug.log"
+                     filePattern="${LOG_HOME}/$${date:yyyy-MM}/debug-%d{yyyy-MM-dd}-%i.log.gz">
+            <Filters>
+                <!-- INFO 及以上拒绝，DEBUG 接受 -->
+                <ThresholdFilter level="info" onMatch="DENY" onMismatch="ACCEPT"/>
+            </Filters>
+            <PatternLayout pattern="${FILE_PATTERN}"/>
+            <Policies>
+                <SizeBasedTriggeringPolicy size="100 MB"/>
+                <TimeBasedTriggeringPolicy interval="1" modulate="true"/>
+            </Policies>
+            <DefaultRolloverStrategy max="100"/>
+        </RollingFile>
+
+        <!-- ===================== info.log：只记录 INFO ===================== -->
+        <RollingFile name="infoFileAppender"
+                     fileName="${LOG_HOME}/info.log"
+                     filePattern="${LOG_HOME}/$${date:yyyy-MM}/info-%d{yyyy-MM-dd}-%i.log.gz">
+            <Filters>
+                <!-- WARN 及以上拒绝，INFO 及以下接受 -->
+                <ThresholdFilter level="warn" onMatch="DENY" onMismatch="ACCEPT"/>
+            </Filters>
+            <PatternLayout pattern="${FILE_PATTERN}"/>
+            <Policies>
+                <SizeBasedTriggeringPolicy size="100 MB"/>
+                <TimeBasedTriggeringPolicy interval="1" modulate="true"/>
+            </Policies>
+            <DefaultRolloverStrategy max="100"/>
+        </RollingFile>
+
+        <!-- ===================== warn.log：只记录 WARN ===================== -->
+        <RollingFile name="warnFileAppender"
+                     fileName="${LOG_HOME}/warn.log"
+                     filePattern="${LOG_HOME}/$${date:yyyy-MM}/warn-%d{yyyy-MM-dd}-%i.log.gz">
+            <Filters>
+                <!-- ERROR 及以上拒绝，WARN 及以下接受 -->
+                <ThresholdFilter level="error" onMatch="DENY" onMismatch="ACCEPT"/>
+            </Filters>
+            <PatternLayout pattern="${FILE_PATTERN}"/>
+            <Policies>
+                <SizeBasedTriggeringPolicy size="100 MB"/>
+                <TimeBasedTriggeringPolicy interval="1" modulate="true"/>
+            </Policies>
+            <DefaultRolloverStrategy max="100"/>
+        </RollingFile>
+
+        <!-- ===================== error.log：记录 ERROR 及以上 ===================== -->
+        <RollingFile name="errorFileAppender"
+                     fileName="${LOG_HOME}/error.log"
+                     filePattern="${LOG_HOME}/$${date:yyyy-MM}/error-%d{yyyy-MM-dd}-%i.log.gz">
+            <PatternLayout pattern="${FILE_PATTERN}"/>
+            <Policies>
+                <SizeBasedTriggeringPolicy size="100 MB"/>
+                <TimeBasedTriggeringPolicy interval="1" modulate="true"/>
+            </Policies>
+            <DefaultRolloverStrategy max="100"/>
+        </RollingFile>
+
+        <!-- ===================== error-json.log：JSON 格式错误日志 ===================== -->
+        <RollingFile name="errorJsonAppender"
+                     fileName="${LOG_HOME}/error-json.log"
+                     filePattern="${LOG_HOME}/$${date:yyyy-MM}/error-json-%d{yyyy-MM-dd}-%i.log.gz">
+            <JSONLayout compact="true"
+                        eventEol="true"
+                        includeStacktrace="true"
+                        includeTimeMillis="true"/>
+            <Policies>
+                <SizeBasedTriggeringPolicy size="100 MB"/>
+                <TimeBasedTriggeringPolicy interval="1" modulate="true"/>
+            </Policies>
+            <DefaultRolloverStrategy max="100"/>
+        </RollingFile>
+
+    </Appenders>
+
+    <Loggers>
+
+        <!-- 根日志记录器：所有未单独指定 Logger 的日志由它处理 -->
+        <Root level="info">
+            <AppenderRef ref="consoleAppender"/>
+            <AppenderRef ref="allFileAppender"/>
+            <AppenderRef ref="debugFileAppender" level="debug"/>
+            <AppenderRef ref="infoFileAppender" level="info"/>
+            <AppenderRef ref="warnFileAppender" level="warn"/>
+            <AppenderRef ref="errorFileAppender" level="error"/>
+            <AppenderRef ref="errorJsonAppender" level="error"/>
+        </Root>
+
+        <!-- ===================== 框架日志级别控制 ===================== -->
+
+        <!-- Spring 框架 -->
+        <Logger name="org.springframework" level="info"/>
+
+        <!-- Hibernate / JPA -->
+        <Logger name="org.hibernate" level="info"/>
+        <!-- 如果要把 SQL 打印到 debug.log，可打开下面这行 -->
+        <Logger name="org.hibernate.SQL" level="debug"/>
+        <Logger name="org.hibernate.orm.jdbc.bind" level="info"/>
+
+        <!-- 数据库连接池 -->
+        <Logger name="com.zaxxer.hikari" level="info"/>
+
+        <!-- Redis 客户端 -->
+        <Logger name="io.lettuce" level="warn"/>
+        <Logger name="io.netty" level="warn"/>
+        <Logger name="org.springframework.data.redis" level="info"/>
+
+        <!-- Tomcat 内嵌容器 -->
+        <Logger name="org.apache.catalina" level="info"/>
+        <Logger name="org.apache.tomcat" level="info"/>
+        <Logger name="org.apache.coyote" level="info"/>
+
+        <!-- MyBatis-Plus（如果使用） -->
+        <Logger name="com.baomidou" level="info"/>
+
+        <!-- 业务包：可按需打开 DEBUG，例如 -->
+        <!-- <Logger name="org.alev.erop" level="debug" additivity="false"> -->
+        <!--     <AppenderRef ref="consoleAppender"/> -->
+        <!--     <AppenderRef ref="debugFileAppender"/> -->
+        <!-- </Logger> -->
+
+    </Loggers>
+
+</Configuration>
