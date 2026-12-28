@@ -12,7 +12,7 @@ public interface CommentRepository extends JpaRepository<CommentEntity, Long> {
     @Query("""
             select c from CommentEntity c
             join fetch c.post p
-            where c.status = 'APPROVED'
+            where c.status = 'APPROVED' and p.status = 'PUBLISHED'
             order by c.createdAt desc
             """)
     List<CommentEntity> findLatestApproved(Pageable pageable);

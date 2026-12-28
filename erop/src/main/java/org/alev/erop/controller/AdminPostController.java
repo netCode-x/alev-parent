@@ -9,10 +9,11 @@ import org.alev.erop.dto.PostCardVO;
 import org.alev.erop.dto.PostDetailVO;
 import org.alev.erop.dto.PostSaveRequest;
 import org.alev.erop.service.AdminPostService;
+import org.alev.erop.utils.Result;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/admin/posts")
+@RequestMapping("/admin/posts")
 @RequiredArgsConstructor
 @Tag(name = "Admin Post API", description = "后台文章管理")
 public class AdminPostController {
@@ -21,35 +22,36 @@ public class AdminPostController {
 
     @Operation(summary = "后台文章分页")
     @GetMapping
-    public PageResult<PostCardVO> list(
+    public Result<PageResult<PostCardVO>> list(
             @RequestParam(defaultValue = "") String keyword,
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "10") int pageSize
     ) {
-        return adminPostService.listAll(keyword, page, pageSize);
+        return Result.success(adminPostService.listAll(keyword, page, pageSize));
     }
 
     @Operation(summary = "后台文章详情")
     @GetMapping("/{id}")
-    public PostDetailVO detail(@PathVariable Long id) {
-        return adminPostService.getById(id);
+    public Result<PostDetailVO> detail(@PathVariable Long id) {
+        return Result.success(adminPostService.getById(id));
     }
 
     @Operation(summary = "新建文章")
     @PostMapping
-    public PostDetailVO create(@Valid @RequestBody PostSaveRequest req) {
-        return adminPostService.create(req);
+    public Result<PostDetailVO> create(@Valid @RequestBody PostSaveRequest req) {
+        return Result.success(adminPostService.create(req));
     }
 
     @Operation(summary = "更新文章")
     @PutMapping("/{id}")
-    public PostDetailVO update(@PathVariable Long id, @Valid @RequestBody PostSaveRequest req) {
-        return adminPostService.update(id, req);
+    public Result<PostDetailVO> update(@PathVariable Long id, @Valid @RequestBody PostSaveRequest req) {
+        return Result.success(adminPostService.update(id, req));
     }
 
     @Operation(summary = "删除文章")
     @DeleteMapping("/{id}")
-    public void delete(@PathVariable Long id) {
+    public Result<Void> delete(@PathVariable Long id) {
         adminPostService.delete(id);
+        return Result.success();
     }
 }

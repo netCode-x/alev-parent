@@ -6,11 +6,13 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.alev.erop.dto.LoginRequest;
 import org.alev.erop.dto.LoginResponse;
+import org.alev.erop.dto.RegisterRequest;
 import org.alev.erop.service.AuthService;
+import org.alev.erop.utils.Result;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/auth")
+@RequestMapping("/auth")
 @RequiredArgsConstructor
 @Tag(name = "Auth", description = "后台登录认证")
 public class AuthController {
@@ -19,7 +21,13 @@ public class AuthController {
 
     @Operation(summary = "管理员登录")
     @PostMapping("/login")
-    public LoginResponse login(@Valid @RequestBody LoginRequest req) {
-        return authService.login(req);
+    public Result<LoginResponse> login(@Valid @RequestBody LoginRequest req) {
+        return Result.success(authService.login(req));
+    }
+
+    @Operation(summary = "作者注册")
+    @PostMapping("/register")
+    public Result<LoginResponse> register(@Valid @RequestBody RegisterRequest req) {
+        return Result.success(authService.register(req));
     }
 }

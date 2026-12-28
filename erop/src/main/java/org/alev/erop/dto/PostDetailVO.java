@@ -1,16 +1,10 @@
 package org.alev.erop.dto;
 
-import java.util.List;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
 
-public record PostDetailVO(
-        String slug,
-        String title,
-        String summary,
-        List<String> tags,
-        String date,
-        Integer readingTime,
-        String cover,
-        Long views,
-        String category,
-        String content
-) {}
+@Data
+@EqualsAndHashCode(callSuper = true)
+public class PostDetailVO extends PostCardVO {
+    private String content;
+}

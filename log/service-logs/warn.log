@@ -1,0 +1,51 @@
+2026-12-28 19:42:26.870 WARN  o.s.b.a.s.s.UserDetailsServiceAutoConfiguration [main] 
+
+Using generated security password: fe122426-3ed3-4d1d-bd20-31a8ea3a646f
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2026-12-28 19:47:32.796 WARN  o.s.b.a.s.s.UserDetailsServiceAutoConfiguration [main] 
+
+Using generated security password: 76eea0ff-ddcc-48c1-90da-0f2e675eb4da
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2026-12-28 20:09:02.575 WARN  o.s.b.a.s.s.UserDetailsServiceAutoConfiguration [main] 
+
+Using generated security password: b07b5270-9fcd-4312-8245-2215627e18fd
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2026-12-28 20:15:20.495 WARN  o.s.b.a.s.s.UserDetailsServiceAutoConfiguration [main] 
+
+Using generated security password: 56a82292-e6f8-44dd-ad07-d7ea61f4668e
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2026-12-28 20:22:31.325 WARN  o.s.b.a.s.s.UserDetailsServiceAutoConfiguration [main] 
+
+Using generated security password: bb2c2137-eddb-4b71-829b-5dffdb0854e7
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2026-12-28 20:25:48.114 WARN  o.s.b.a.s.s.UserDetailsServiceAutoConfiguration [main] 
+
+Using generated security password: ac88f66f-30c5-4fc0-a348-2819a6dcdd6f
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2026-12-28 20:27:31.270 WARN  o.s.b.a.s.s.UserDetailsServiceAutoConfiguration [main] 
+
+Using generated security password: f815296a-957e-425f-876e-487abfd7f8be
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2026-12-28 20:29:19.779 WARN  o.a.e.c.GlobalExceptionHandler [http-nio-8899-exec-3] 业务异常: code=401, msg=未登录或登录已失效
+2026-12-28 20:30:08.488 WARN  o.a.e.c.GlobalExceptionHandler [http-nio-8899-exec-7] 业务异常: code=401, msg=未登录或登录已失效
+2026-12-28 20:30:13.051 WARN  o.a.e.c.GlobalExceptionHandler [http-nio-8899-exec-8] 业务异常: code=401, msg=未登录或登录已失效
+2026-12-28 20:37:14.243 WARN  o.s.b.a.s.s.UserDetailsServiceAutoConfiguration [main] 
+
+Using generated security password: a581a121-16c0-4f93-908d-24b08a7cea83
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
