@@ -1,8 +1,8 @@
-CREATE DATABASE IF NOT EXISTS erop_db
+CREATE DATABASE IF NOT EXISTS sys
     DEFAULT CHARACTER SET utf8mb4
     COLLATE utf8mb4_unicode_ci;
 
-USE erop_db;
+USE sys;
 
 CREATE TABLE IF NOT EXISTS admin_users (
                                            id            BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '管理员主键',

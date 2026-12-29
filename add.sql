@@ -116,6 +116,8 @@ INSERT INTO media_assets (id, url, storage_key, alt, mime_type, file_size, width
                                                                                                                        (4, 'https://images.unsplash.com/photo-1667372393119-3d4c48d07fc9?w=800', 'covers/docker.jpg',       'Docker 封面',      'image/jpeg', 105000, 800, 450, 4, '2024-01-10 10:00:00'),
                                                                                                                        (5, 'https://images.unsplash.com/photo-1677442136019-21780ecad995?w=800', 'covers/ai.jpg',           'AI 封面',          'image/jpeg', 135000, 800, 450, 1, '2024-01-10 10:00:00');
 
+
+
 -- ============================================================
 -- 7. 20 篇文章（18 篇 PUBLISHED + 2 篇 DRAFT）
 --    作者分布：alex(2) 7篇, bob(3) 6篇, charlie(4) 5篇, admin(1) 2篇
