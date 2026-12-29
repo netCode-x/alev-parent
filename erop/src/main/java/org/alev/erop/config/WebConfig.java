@@ -35,7 +35,7 @@ public class WebConfig implements WebMvcConfigurer {
         registry.addMapping("/**")
 
                 .allowedOrigins(
-                        "https://netcode-x.vercel.app/"
+                        "https://www.netcdoe-x.top"
                 )
                 .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
                 .allowedHeaders("*")
