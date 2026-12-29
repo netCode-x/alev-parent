@@ -37,7 +37,6 @@ public class WebConfig implements WebMvcConfigurer {
                 .allowedOrigins(
                         "https://alev-blog.vercel.app"
                 )
-                .allowedOriginPatterns("*")
                 .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
                 .allowedHeaders("*")
                 .allowCredentials(false)
