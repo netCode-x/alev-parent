@@ -1,12 +1,23 @@
-# 根据需求选择版本，如 mysql:8.0、mysql:5.7
-FROM mysql:8.0
 
-# 设置 root 密码（必填，否则容器无法正常初始化）
-ENV MYSQL_ROOT_PASSWORD=erop@1234
+# 1. Maven 构建阶段
+FROM maven:3.9-eclipse-temurin-21 AS builder
 
-# 将初始化 SQL 脚本复制到官方自动执行目录
-# 容器首次启动且数据目录为空时自动执行
-COPY init.sql /docker-entrypoint-initdb.d/
+WORKDIR /app
 
-# 暴露默认端口
-EXPOSE 3306
+COPY erop/pom.xml .
+COPY erop ./erop
+
+# 从父项目构建业务子模块
+RUN mvn clean package -pl erop -am -DskipTests
+
+# 2. Java 运行阶段
+FROM eclipse-temurin:21-jre
+
+WORKDIR /app
+
+COPY --from=builder /app/erop/target/erop-0.0.1-SNAPSHOT.jar app.jar
+
+# Render 默认端口为 10000
+EXPOSE 10000
+
+ENTRYPOINT ["sh", "-c", "java -Xms128m -Xmx256m -Dserver.port=${PORT:-10000} -jar app.jar"]

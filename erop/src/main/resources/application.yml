@@ -1,17 +1,18 @@
 server:
-  port: ${PORT:8080}
+  port: ${PORT:8899}
   servlet:
     context-path: /api
 
-  spring:
-    datasource:
-      driver-class-name: com.mysql.cj.jdbc.Driver
-      url: ${DB_URL}
-      username: ${DB_USERNAME}
-      password: ${DB_PASSWORD}
-      hikari:
-        maximum-pool-size: 3
-        minimum-idle: 1
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: ${URL}
+    username: ${USERNAME}
+    password: ${PASSWORD}
+    hikari:
+      maximum-pool-size: 3
+      minimum-idle: 1
+
   jpa:
     hibernate:
       ddl-auto: update
@@ -21,15 +22,13 @@ server:
         format_sql: true
         jdbc:
           time_zone: Asia/Shanghai
-  profiles:
-    active:
-
 
 management:
   health:
     redis:
       enabled: false
+
 app:
   jwt:
-    secret: alexdevblogjwtsecretkey2024changeme
+    secret: ${SECRET}
     expiration-minutes: 1440
