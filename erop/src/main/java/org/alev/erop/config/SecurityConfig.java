@@ -41,19 +41,16 @@ public class SecurityConfig {
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(a -> a
                         // 认证
-                        .requestMatchers("/api/auth/**").permitAll()
+                        .requestMatchers("/auth/**").permitAll()
                         // 文档
                         .requestMatchers("/swagger-ui/**", "/swagger-ui.html",
                                 "/v3/api-docs/**", "/swagger-resources/**").permitAll()
                         // 前台公开接口（方法与路径匹配）
-                        .requestMatchers(HttpMethod.GET,
-                                "/api/posts/**", "/api/tags/**", "/api/categories/**",
-                                "/api/comments/latest", "/api/site/**", "/api/profile/**",
-                                "/api/slides/**", "/api/search/**", "/api/home/**").permitAll()
-                        .requestMatchers(HttpMethod.POST,
-                                "/api/posts/*/views", "/api/comments").permitAll()
+                        .requestMatchers("/auth/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/blog/**").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/blog/posts/*/views", "/blog/comments").permitAll()
                         // 后台接口需登录
-                        .requestMatchers("/api/admin/**").authenticated()
+                        .requestMatchers("/admin/**").authenticated()
                         .anyRequest().permitAll())
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
                 .exceptionHandling(e -> e

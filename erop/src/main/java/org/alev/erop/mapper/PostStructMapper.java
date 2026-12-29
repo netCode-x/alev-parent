@@ -36,6 +36,8 @@ public interface PostStructMapper {
     @Mapping(target = "tags", source = "tags", qualifiedByName = "tagNames")
     @Mapping(target = "authorName", source = "author.nickname")
     @Mapping(target = "views", expression = "java(entity.getViews() == null ? 0L : entity.getViews())")
+    @Mapping(target = "categoryId", source = "category.id")
+    @Mapping(target = "tagIds", source = "tags", qualifiedByName = "tagIds")
     PostDetailVO toDetail(PostEntity entity);
 
     @IterableMapping(qualifiedByName = "toCard")
@@ -54,5 +56,13 @@ public interface PostStructMapper {
         return tags == null
                 ? List.of()
                 : tags.stream().map(TagEntity::getName).toList();
+    }
+
+
+
+
+    @Named("tagIds")
+    default List<Long> tagIds(List<TagEntity> tags) {
+        return tags == null ? List.of() : tags.stream().map(TagEntity::getId).toList();
     }
 }

@@ -20,4 +20,5 @@ public class PostCardVO {
     private Boolean featured;
     private Boolean pinned;
     private String authorName;   // 新增
+    private String status;
 }
