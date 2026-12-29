@@ -1,23 +1,30 @@
-
+# ==============================
 # 1. Maven 构建阶段
+# ==============================
 FROM maven:3.9-eclipse-temurin-21 AS builder
 
 WORKDIR /app
 
-COPY erop/pom.xml .
+# 复制父项目 POM
+COPY pom.xml ./pom.xml
+
+# 复制业务子模块
 COPY erop ./erop
 
-# 从父项目构建业务子模块
+# 构建 erop 模块及其依赖
 RUN mvn clean package -pl erop -am -DskipTests
 
+# ==============================
 # 2. Java 运行阶段
+# ==============================
 FROM eclipse-temurin:21-jre
 
 WORKDIR /app
 
-COPY --from=builder /app/erop/target/erop-0.0.1-SNAPSHOT.jar app.jar
+# 复制构建好的 Spring Boot Jar
+COPY --from=builder /app/erop/target/*.jar app.jar
 
-# Render 默认端口为 10000
-EXPOSE 10000
+# Render 会通过 PORT 环境变量分配端口
+EXPOSE 8899
 
-ENTRYPOINT ["sh", "-c", "java -Xms128m -Xmx256m -Dserver.port=${PORT:-10000} -jar app.jar"]
+ENTRYPOINT ["java", "-jar", "app.jar"]
