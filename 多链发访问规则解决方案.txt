@@ -1,0 +1,158 @@
+http.securityMatcher("/api/**")
+    .authorizeHttpRequests(a -> a.anyRequest().denyAll());  //(pro)进来的全部拒绝
+
+请求到达
+   │
+   ▼
+securityMatcher("/api/**") 匹配？
+   │
+   ├── 不匹配 ──▶ 整条链跳过，authorizeHttpRequests 根本不会执行
+   │
+   └── 匹配 ──▶ 进入这条链
+                    │
+                    ▼
+              authorizeHttpRequests 内部的 requestMatchers 开始按顺序匹配
+                    │
+                    ├── 命中某条规则 ──▶ 执行对应授权（permitAll / denyAll / hasRole...）
+                    │
+                    └── 无规则命中 ──▶ 取决于兜底配置（建议显式写 anyRequest()）
+
+securityMatcher 是“这条链管不管这个请求”的开关，匹配失败整条链跳过、authorizeHttpRequests
+不执行；匹配成功后才进入链内，由 requestMatchers 按顺序决定授权。链内 requestMatchers 的路径应是
+securityMatcher 范围的子集，否则是永远不会命中的死规则——所以专属链里通常直接用一个
+anyRequest() 兜底即可
+
+==========================================================================================
+
+两条链的整体匹配流程
+请求到达
+  |
+  ▼
+FilterChainProxy 按 @Order 依次询问各条链
+  |
+  ▼
+链① SwaggerDevSecurityConfig（@Order(0)）
+securityMatcher("/swagger-ui/**", "/swagger-ui.html",
+                "/v3/api-docs/**", "/swagger-resources/**") 匹配？
+  |
+  ├── 不匹配 ──▶ 整条 Swagger 链跳过，继续问下一条链
+  |              |
+  |              ▼
+  |            链② SecurityConfig（主链，未配 @Order，默认最后）
+  |            未配 securityMatcher ──▶ 默认匹配所有请求
+  |              |
+  |              ▼
+  |            进入主链，authorizeHttpRequests 内部的 requestMatchers 按顺序匹配
+  |              |
+  |              ├── 命中 "/auth/**"（permitAll）            ──▶ 直接放行
+  |              ├── 命中 GET "/blog/**"（permitAll）        ──▶ 直接放行
+  |              ├── 命中 POST "/blog/posts/*/views" 等      ──▶ 直接放行
+  |              ├── 命中 "/admin/**"（authenticated）       ──▶ 未登录返回 401 / 已登录放行
+  |              └── 无规则命中 ──▶ 走兜底 anyRequest().permitAll()
+  |                                  ──▶ 直接放行（未保护的新接口也会默认开放）
+  |
+  └── 匹配 ──▶ 进入 Swagger 链（后续主链不再参与）
+               |
+               ▼
+             执行 authorizeHttpRequests 内部：anyRequest().permitAll()
+               |
+               └── 直接放行
+
+
+1. 请求 /swagger-ui/index.html
+GET /swagger-ui/index.html
+  |
+  ▼
+链① SwaggerDevSecurityConfig.securityMatcher("/swagger-ui/**", ...) 匹配？
+  |
+  ├── 不匹配 ──▶ 跳过（本次不走这里）
+  |
+  └── 匹配 ──▶ 进入 Swagger 链
+               |
+               ▼
+             authorizeHttpRequests: anyRequest().permitAll()
+               |
+               └── 直接放行（200）
+               （主链 SecurityConfig 不再参与）
+
+ 2. 请求 GET /blog/posts/1
+ GET /blog/posts/1
+   |
+   ▼
+ 链① SwaggerDevSecurityConfig.securityMatcher 匹配？
+   |
+   ├── 不匹配 ──▶ 跳过 Swagger 链
+   |              |
+   |              ▼
+   |            链② 主链 SecurityConfig：未设 securityMatcher，默认匹配所有 ──▶ 进入主链
+   |              |
+   |              ▼
+   |            requestMatchers 按顺序匹配：
+   |              ├── "/auth/**"                  不匹配
+   |              ├── GET "/blog/**"              匹配 ──▶ permitAll ──▶ 放行（200）
+   |              └── 后续规则不再判断
+   |
+   └── 匹配 ──▶ （本次不走这里）
+3. 请求 GET /admin/users
+GET /admin/users
+  |
+  ▼
+链① SwaggerDevSecurityConfig.securityMatcher 匹配？
+  |
+  ├── 不匹配 ──▶ 跳过 Swagger 链
+  |              |
+  |              ▼
+  |            链② 主链 SecurityConfig（默认全匹配） ──▶ 进入主链
+  |              |
+  |              ▼
+  |            requestMatchers 按顺序匹配：
+  |              ├── "/auth/**"                  不匹配
+  |              ├── GET "/blog/**"              不匹配
+  |              ├── POST "/blog/..."            不匹配
+  |              ├── "/admin/**"                 匹配 ──▶ authenticated
+  |              |                                      ├── 未登录 ──▶ 401 "未登录或登录已失效"
+  |              |                                      └── 已登录 ──▶ 放行
+  |              └── 后续不再判断
+  |
+  └── 匹配 ──▶ （本次不走这里）
+4. 请求 GET /user/profile（未在任何规则里出现的新接口）
+GET /user/profile
+  |
+  ▼
+链① SwaggerDevSecurityConfig.securityMatcher 不匹配 ──▶ 跳过
+  |
+  ▼
+链② 主链 SecurityConfig（默认全匹配） ──▶ 进入主链
+  |
+  ▼
+requestMatchers 按顺序匹配：
+  ├── "/auth/**"                  不匹配
+  ├── GET "/blog/**"              不匹配
+  ├── POST "/blog/..."            不匹配
+  ├── "/admin/**"                 不匹配
+  └── 无规则命中 ──▶ anyRequest().permitAll() ──▶ 直接放行（未登录也能访问 ⚠️）
+
+=======================================================================================
+
+关键结论（对应图里的分叉）
+securityMatcher 只属于它所在的链，不会合并到主链
+  |
+  ├── Swagger 链：靠 securityMatcher 精准拦截 Swagger 路径
+  |
+  └── 主链：因为没写 securityMatcher，所以变成"默认全部匹配"的兜底链
+            所有没被 Swagger 链截走的请求，最终都由主链的 requestMatchers 决定权限
+
+
+优化后的请求流向总结
+请求到达
+  |
+  ▼
+Swagger 链（@Order(0)）
+  ├── 匹配 Swagger 路径 ──▶ dev: permitAll / prod: denyAll
+  └── 不匹配 ──▶ 进入主链（@Order(100)，默认全匹配）
+                  |
+                  ▼
+               requestMatchers 按顺序：
+                 /error、认证端点、公开只读接口 ──▶ permitAll
+                 /admin/**、/actuator/**        ──▶ hasRole("ADMIN")
+                 其余所有路径                   ──▶ authenticated（未登录 401）

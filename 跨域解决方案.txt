@@ -16,6 +16,7 @@ HandlerInterceptor（WebConfig 注册）
 Controller（业务接口）
 
 SecurityConfig：决定请求能不能进，负责 JWT 认证、权限控制、放行 Swagger/登录接口。
+
 WebConfig：决定进来的请求 MVC 层怎么处理，负责跨域、静态资源映射、拦截器。
 
 

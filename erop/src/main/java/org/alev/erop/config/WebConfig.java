@@ -15,17 +15,6 @@ import java.util.function.Predicate;
 @Configuration
 public class WebConfig implements WebMvcConfigurer {
 
-
-    /**
-     * 统一访问路径配置 以 api 为前缀
-     * @param configurer
-     */
-   /* @Override
-    public void configurePathMatch(PathMatchConfigurer configurer) {
-        // 为所有 @RestController 统一添加 /api 前缀
-        configurer.addPathPrefix("/api", clazz -> clazz.isAnnotationPresent(RestController.class));
-    }*/
-
     /**
      * 重写 addCorsMappings 方法，该方法用于配置跨域资源共享（CORS）规则
      * @param registry
@@ -35,7 +24,9 @@ public class WebConfig implements WebMvcConfigurer {
         registry.addMapping("/**")
 
                 .allowedOrigins(
-                        "https://www.netcdoe-x.top"
+                        "https://www.netcdoe-x.top",
+                        "http://localhost:8899",
+                        "http://localhost:3000"
                 )
                 .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
                 .allowedHeaders("*")

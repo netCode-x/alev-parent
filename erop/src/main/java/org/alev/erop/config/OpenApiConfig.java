@@ -18,15 +18,14 @@ import org.springframework.context.annotation.Configuration;
 public class OpenApiConfig {
     @Bean
     public OpenAPI blogOpenAPI() {
-        String schemeName = "BearerAuth";
         return new OpenAPI()
                 .info(new Info()
                         .title("Alex Blog API")
-                        .version("1.0.0")
-                        .description("Alex.DEV 博客后端接口")
+                        .version("v1.0.0")
+                        .description("Alex.DEV 后端接口")
                         .contact(new Contact()
                                 .name("Erop")
-                                .email("yangkaihu@yeah.net")
+                                .email("Alex@alex.net")
                                 .url("http://github.com"))
                         .license(new License()
                                 .name("apache 2.0")
